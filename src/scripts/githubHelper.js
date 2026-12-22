@@ -1062,8 +1062,9 @@ async function githubFetchCommits(prs, githubToken, startDate, endDate) {
 		endDate,
 	);
 	if (!prs.length) return {};
-	const since = new Date(startDate + 'T00:00:00Z').toISOString();
-	const until = new Date(endDate + 'T23:59:59Z').toISOString();
+	// No trailing 'Z': the dates are local calendar days, so their limits must be read as local time
+	const since = new Date(startDate + 'T00:00:00').toISOString();
+	const until = new Date(endDate + 'T23:59:59').toISOString();
 	const queries = prs
 		.map((pr, idx) => {
 			const repoParts = pr.repository_url.split('/');

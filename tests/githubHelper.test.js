@@ -403,6 +403,40 @@ describe('GitHubHelper', () => {
 		});
 	});
 
+	describe('githubFetchCommits', () => {
+		const originalTz = process.env.TZ;
+
+		afterEach(() => {
+			if (originalTz !== undefined) {
+				process.env.TZ = originalTz;
+			} else {
+				delete process.env.TZ;
+			}
+		});
+
+		// Each list holds the last commit before Dec 21, the first and last of Dec 21, and the first after it, in local time.
+		it.each([
+			['Asia/Kolkata', ['2026-12-20T18:29:59Z', '2026-12-20T18:30:00Z', '2026-12-21T18:29:59Z', '2026-12-21T18:30:00Z']],
+			['UTC', ['2026-12-20T23:59:59Z', '2026-12-21T00:00:00Z', '2026-12-21T23:59:59Z', '2026-12-22T00:00:00Z']],
+			[
+				'America/New_York',
+				['2026-12-21T04:59:59Z', '2026-12-21T05:00:00Z', '2026-12-22T04:59:59Z', '2026-12-22T05:00:00Z'],
+			],
+		])('should keep only the commits made on the selected local day in %s', async (timeZone, dates) => {
+			process.env.TZ = timeZone;
+			const nodes = dates.map((committedDate) => ({ commit: { messageHeadline: committedDate, committedDate } }));
+			vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+				status: 200,
+				json: async () => ({ data: { pr0: { pullRequest: { commits: { nodes } } } } }),
+			});
+			const prs = [{ number: 7, repository_url: 'https://api.github.com/repos/fossasia/scrum_helper' }];
+
+			const commits = await window.githubFetchCommits(prs, 'token', '2026-12-21', '2026-12-21');
+
+			expect(commits[7].map((commit) => commit.committedDate)).toEqual([dates[1], dates[2]]);
+		});
+	});
+
 	describe('githubFetchPrMergedStatusREST', () => {
 		it('should return true when PR payload has merged_at', async () => {
 			const originalFetch = global.fetch;
