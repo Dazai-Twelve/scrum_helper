@@ -1262,12 +1262,12 @@ function allIncluded(outputTarget = 'email') {
 					.join('+');
 
 				if (!repoQueries) {
-					loadFromStorage('Repo filter empty, using org wide search');
+					log('Repo filter empty, using org wide search');
 				} else {
-					loadFromStorage('Using repository filter');
+					log('Using repository filter');
 				}
 			} else {
-				loadFromStorage('Using org wide search');
+				log('Using org wide search');
 			}
 
 			const [issuesRes, prRes, userRes] = await Promise.all([
