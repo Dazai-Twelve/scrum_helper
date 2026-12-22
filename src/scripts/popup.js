@@ -1001,6 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				checkTokenForShowCommits();
 				checkTokenForMergedPRs();
 				checkTokenForNextPlans();
+				window.checkPopupTokenForNextPlans = checkTokenForNextPlans;
 				if (includeNextPlansCheckbox && includeNextPlansCheckbox.checked && window.loadAssignedIssues) {
 					window.loadAssignedIssues();
 				}
@@ -2735,7 +2736,8 @@ function updatePlatformUI(platformArg) {
 			}
 		}
 	}
-	checkTokenForNextPlans({ showWarning: false, persistState: true });
+	// Set once the saved tokens are back in their fields; before that, every token looks missing
+	window.checkPopupTokenForNextPlans?.({ showWarning: false, persistState: true });
 	triggerNextPlansReload();
 	const repoFilterTooltip = document.querySelector(
 		'[data-i18n="repoFilterTooltip"], [data-i18n="repoFilterTooltipGitLab"]',
